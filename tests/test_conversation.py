@@ -4,6 +4,7 @@ import fitz
 from pytest import MonkeyPatch
 from streamlit.testing.v1 import AppTest
 
+from pydantic import SecretStr
 from app.config import settings
 from app.services.chunker import chunk_and_save_document, count_tokens
 from app.services.conversation import (
@@ -210,6 +211,7 @@ def test_streamlit_new_chat_filter_change_and_no_rerun_llm(
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
     test_data_dir = tmp_path / "data"
     monkeypatch.setattr(settings, "data_dir", test_data_dir)
+    monkeypatch.setattr(settings, "groq_api_key", SecretStr("gsk_test"))
 
     storage = DocumentStorage(test_data_dir)
     store = ChromaVectorStore(test_data_dir)
@@ -234,6 +236,9 @@ def test_streamlit_new_chat_filter_change_and_no_rerun_llm(
 
     at = AppTest.from_file("streamlit_app.py", default_timeout=15)
     at.run()
+    assert not at.exception
+
+    at.switch_page("ui/pages/chat.py").run()
     assert not at.exception
 
     # First question

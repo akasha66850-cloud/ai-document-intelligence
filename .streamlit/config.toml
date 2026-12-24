@@ -1,9 +1,9 @@
 [theme]
 base                     = "light"
-primaryColor             = "#1a6faf"
-backgroundColor          = "#ffffff"
-secondaryBackgroundColor = "#dbeafe"
-textColor                = "#0d2b45"
+primaryColor             = "#5146D9"
+backgroundColor          = "#F7F8FB"
+secondaryBackgroundColor = "#FFFFFF"
+textColor                = "#181A2A"
 font                     = "sans serif"
 
 [server]
@@ -17,4 +17,4 @@ enableXsrfProtection = false
 gatherUsageStats = false
 
 [client]
-showSidebarNavigation = false
+showSidebarNavigation = true
