@@ -1,79 +1,69 @@
-# ✈ SKYWAY AIRLINE — Database Showcase (Streamlit)
+# RAG Pipeline — Modules 1–5 + Scanned Page OCR
 
-A clean, table-focused Streamlit app built to **showcase the DBMS project**.
-Everything is shown as a table. White + medium-blue palette only.
+1. **Module 1**: PDF upload, validation, column-aware extraction, light cleaning, and structured JSON persistence.
+2. **OCR Support**: Automatic Tesseract OCR (`300 DPI`, `eng+tam`, OSD orientation detection) for scanned (`needs_ocr`) pages, plus manual **Run OCR** retry.
+3. **Module 2**: Recursive token-aware text chunking (`tiktoken`) with page citation spans.
+4. **Module 3**: Local `BAAI/bge-m3` embeddings + persistent ChromaDB vector storage.
+5. **Module 4**: Grounded answer generation via Groq (`openai/gpt-oss-120b`) with citations.
+6. **Module 5**: Conversational follow-up question rewriting and Streamlit chat UI.
 
----
+## Tesseract OCR Setup (Local)
 
-## 📁 Project Structure
+The OCR service requires **Tesseract** plus the **English (`eng`)**, **Tamil (`tam`)**, and **Orientation/Script Detection (`osd`)** traineddata files.
 
-```
-skyway-v2/
-├── app.py                    # Home — Ongoing flights table
-├── styles.py                 # Global CSS (white + blue)
-├── sidebar.py                # Navigation sidebar
-├── schema.sql                # Full MySQL schema + seed data
-├── requirements.txt
-├── .env.example
-├── .streamlit/
-│   └── config.toml
-├── utils/
-│   ├── db.py                 # MySQL connection pool
-│   ├── auth.py               # bcrypt helpers
-│   └── helpers.py            # fmt_currency, fmt_datetime etc.
-└── pages/
-    ├── 1_Flights.py          # flights table — View / Add / Edit / Delete
-    ├── 2_Airlines.py         # airlines table — View / Add
-    ├── 3_Classes.py          # classes table — View / Add / Edit / Delete
-    ├── 4_Users.py            # users table — View / Add
-    ├── 5_Tickets.py          # tickets table — View / Filter
-    ├── 6_Payments.py         # payments table — View / Update Status
-    ├── 7_Book_Tickets.py     # Book MULTIPLE tickets at once
-    ├── 8_Cancel_Ticket.py    # Cancel by PNR — UPDATE statement demo
-    ├── 9_Reviews.py          # reviews table — View / Add
-    └── 10_Reports.py         # Aggregated reports (5-tab, all tables)
+### Windows
+1. Install Tesseract from UB Mannheim: https://github.com/UB-Mannheim/tesseract/wiki
+2. During installation, expand **Additional language data** and select **Tamil (`tam`)** and **Orientation and script detection (`osd`)** (English `eng` is included by default).
+3. Ensure `C:\Program Files\Tesseract-OCR` is on your `PATH` (or set `TESSERACT_CMD=C:\Program Files\Tesseract-OCR\tesseract.exe` in `.env`).
+
+### Linux (Ubuntu / Debian)
+```bash
+sudo apt-get update
+sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-tam tesseract-ocr-osd
 ```
 
----
+### macOS (Homebrew)
+```bash
+brew install tesseract tesseract-lang
+```
+(`tesseract-lang` installs `eng`, `tam`, `osd`, and additional language packs.)
 
-## 🗄️ Database Tables
+### Verify Installed Packs
+```bash
+tesseract --list-langs
+```
+Ensure `eng`, `tam`, and `osd` are listed.
 
-| Table      | Key Columns |
-|------------|-------------|
-| `users`    | user_id, username, name, email, password, phone, role |
-| `airlines` | airline_id, airline_code, airline_name, contact_no |
-| `flights`  | flight_no, source, destination, dep_time, arr_time, duration, status |
-| `classes`  | class_id, flight_no, class_type, fare, total_seats |
-| `tickets`  | pnr_no, user_id, flight_no, class_id, seat_no, passenger_name, travel_date, status |
-| `payments` | transaction_id, pnr_no, payment_mode, amount, status |
-| `reviews`  | review_id, passenger_name, flight_no, rating, comment |
+## OCR Page Limit Policy
+- Per-user OCR usage (`OCR_USER_PAGE_LIMIT`, default `50`) is counted **per OCR page attempt** and persisted in `data/ocr_usage.json`.
+- Deleting a document does **not** reset the counter.
+- Counters reset automatically at the start of each **UTC calendar month** (`YYYY-MM`).
+- When the limit is reached during upload, the document is still saved and remaining scanned pages stay marked `needs_ocr=True`.
 
----
-
-## ⚡ Quick Start
+## Setup & Run
 
 ```bash
-# 1. Install dependencies
+# 1. Install Python dependencies
 pip install -r requirements.txt
 
-# 2. Set up MySQL
-mysql -u root -p < schema.sql
-
-# 3. Configure environment
+# 2. Configure environment
 cp .env.example .env
-# Edit .env — set DB_HOST, DB_USER, DB_PASSWORD
+# Add GROQ_API_KEY=... to .env
 
-# 4. Run
-streamlit run app.py
+# 3. Start the Streamlit UI
+streamlit run streamlit_app.py
 ```
 
-Open **http://localhost:8501**
+Open **http://localhost:8501** in your browser.
 
----
+### Docker
+```bash
+docker build -t rag-pipeline .
+docker run -p 8501:8501 --env-file .env rag-pipeline
+```
 
-## 🎨 Design
+## Run Tests
 
-- **Colours:** White `#ffffff` + Medium Blue `#1a6faf` only
-- **All data shown as HTML tables** with header rows in blue
-- **Sidebar** lists every table/feature one by one
-- No login wall — designed for DBMS demonstration
+```bash
+pytest -v
+```
