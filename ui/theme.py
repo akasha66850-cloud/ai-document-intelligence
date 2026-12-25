@@ -23,7 +23,7 @@ CUSTOM_CSS = """
 html, body, [class*="css"] {
   font-family: 'Inter', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .stApp {
@@ -31,7 +31,7 @@ html, body, [class*="css"] {
 }
 
 .di-page-title {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 700;
   line-height: 1.25;
   color: var(--text);
@@ -39,27 +39,27 @@ html, body, [class*="css"] {
 }
 
 .di-page-subtitle {
-  font-size: 14px;
+  font-size: 16px;
   color: var(--muted);
   margin: 0 0 16px 0;
 }
 
 .di-section-title {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--text);
   margin: 0 0 8px 0;
 }
 
 .di-metric-label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--muted);
   margin-bottom: 4px;
 }
 
 .di-metric-value {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 700;
   color: var(--text);
   line-height: 1.2;
@@ -73,9 +73,9 @@ html, body, [class*="css"] {
 
 .di-badge {
   display: inline-block;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
-  padding: 2px 8px;
+  padding: 3px 10px;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--bg);
@@ -118,7 +118,7 @@ html, body, [class*="css"] {
 .di-seg {
   border-radius: 8px;
   padding: 4px 8px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   text-align: center;
   border: 1px solid var(--border);
@@ -170,6 +170,12 @@ select:focus-visible {
   .di-strip {
     grid-template-columns: 1fr;
   }
+}
+
+.stTextArea textarea,
+[data-testid="stText"] {
+  font-size: 15px !important;
+  line-height: 1.55 !important;
 }
 </style>
 """

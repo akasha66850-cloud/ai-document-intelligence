@@ -47,7 +47,7 @@ def test_pipeline_chunk_index_and_semantic_search_ui(
 
     storage = DocumentStorage(test_data_dir)
     embedder = FakeEmbedder()
-    monkeypatch.setattr("app.services.embedder.SentenceTransformerEmbedder", lambda *a, **kw: embedder)
+    monkeypatch.setattr("ui.state.SentenceTransformerEmbedder", lambda *a, **kw: embedder)
 
     ingest_pdf_bytes("rag_overview.pdf", make_normal_pdf(), storage, 10 * 1024 * 1024)
 
